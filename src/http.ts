@@ -1,4 +1,5 @@
 import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
+import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { Games } from "./game.js";
@@ -8,13 +9,14 @@ const digest = (value: string) => createHash("sha256").update(value).digest();
 
 interface Options {
   html: string;
+  pluginArchive?: URL;
   token?: string;
   allowedOrigins?: string[];
   gameTtlMs?: number;
   now?: () => number;
 }
 
-export function createHttpServer({ html, token, allowedOrigins = [], gameTtlMs, now = Date.now }: Options) {
+export function createHttpServer({ html, pluginArchive, token, allowedOrigins = [], gameTtlMs, now = Date.now }: Options) {
   const expected = token ? digest(token) : undefined;
   const sessions = new Map<string, {
     transport: StreamableHTTPServerTransport;
@@ -36,6 +38,25 @@ export function createHttpServer({ html, token, allowedOrigins = [], gameTtlMs, 
 
   const http = createServer(async (req, res) => {
     res.setHeader("Cache-Control", "no-store");
+    if (req.url === "/visualdice.zip" && pluginArchive) {
+      if (req.method !== "GET" && req.method !== "HEAD") {
+        res.writeHead(405, { Allow: "GET, HEAD" }).end();
+        return;
+      }
+      let archive: Buffer;
+      try {
+        archive = await readFile(pluginArchive);
+      } catch {
+        res.writeHead(404).end();
+        return;
+      }
+      res.writeHead(200, {
+        "Content-Type": "application/zip",
+        "Content-Disposition": 'attachment; filename="visualdice.zip"',
+        "Content-Length": archive.length,
+      }).end(req.method === "HEAD" ? undefined : archive);
+      return;
+    }
     if (req.url !== "/mcp") {
       res.writeHead(404).end();
       return;

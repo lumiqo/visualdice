@@ -33,9 +33,25 @@ For interactive protocol inspection, start the server and run `npx @modelcontext
 
 ## Remote deployment
 
-Build with `npm ci && npm run build`. Run `node dist/index.js` in a supervised Node process with the built `dist/`, `package.json`, lockfile, and runtime dependencies (`npm ci --omit=dev` in the runtime directory). The dice UI is bundled inside `dist/dice.html` and served as an MCP resource. No Sites hosting is needed.
+From the project root, build and package for the current deployment, then start the server with the deployment's environment.
+
+```sh
+npm ci
+npm run build
+npm run package:plugin -- https://visualdice.qrone.org/mcp
+npm start
+```
+
+For a supervised deployment, ship the built `dist/` (including `visualdice.zip`), `package.json`, and lockfile. Install runtime dependencies with `npm ci --omit=dev` in the runtime directory and use `node dist/index.js` as the process command. The dice UI is bundled inside `dist/dice.html` and served as an MCP resource.
 
 Give the host a stable HTTPS URL for `/mcp` using a reverse proxy or managed equivalent. Preserve `Authorization`, `Mcp-Session-Id`, `MCP-Protocol-Version`, POST/GET/DELETE, and streaming responses. Use one server process or route each existing session to its original instance. Keep tokens in environment secrets and omit headers and response bodies from proxy logs. In a Lumiqot environment, use Lumiqot Gateway for internet publishing.
+
+The download is public at `/visualdice.zip` when the proxy forwards GET and HEAD for that path to this process. The server returns 404 if the archive is unavailable. After rollout, verify the HTTPS download and its MCP URL.
+
+```sh
+curl --fail --show-error --silent --output visualdice.zip https://visualdice.qrone.org/visualdice.zip
+unzip -p visualdice.zip mcp.json
+```
 
 The server retains up to 16 rounds per MCP session and evicts the oldest at capacity. Rounds expire 30 minutes after creation. Up to 256 sessions can be active at a time, and sessions expire after one hour without requests. Closing a session or restarting the process drops its rounds. The host must reuse the MCP session across the round. A session scopes the dice but does not identify a person or a conversation.
 

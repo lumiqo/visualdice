@@ -12,7 +12,7 @@ SCRIPT = ROOT / "scripts/package-plugin.py"
 
 class PluginArchiveTest(unittest.TestCase):
     def test_portable_archive(self):
-        endpoint = "https://example.invalid/visualdice/mcp"
+        endpoint = "https://visualdice.qrone.org/mcp"
         with TemporaryDirectory() as temp:
             output = Path(temp) / "plugin.zip"
             subprocess.run(

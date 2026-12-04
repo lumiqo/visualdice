@@ -1,8 +1,12 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { once } from "node:events";
-import { readFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { createHttpServer } from "../dist/http.js";
@@ -27,6 +31,44 @@ async function connect(t, url, headers) {
   await client.connect(transport);
   return { client, transport };
 }
+
+test("the public ZIP route serves only the generated archive", async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), "visualdice-"));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const archivePath = join(directory, "visualdice.zip");
+  const mcp = await serve(t, {
+    pluginArchive: pathToFileURL(archivePath),
+    token: randomUUID(),
+  });
+  const download = new URL("/visualdice.zip", mcp);
+  assert.equal((await fetch(download)).status, 404);
+
+  execFileSync("python3", [
+    fileURLToPath(new URL("../scripts/package-plugin.py", import.meta.url)),
+    "https://visualdice.qrone.org/mcp",
+    "--output", archivePath,
+  ]);
+  const archive = await readFile(archivePath);
+  const response = await fetch(download);
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("content-type"), "application/zip");
+  assert.equal(response.headers.get("content-disposition"), 'attachment; filename="visualdice.zip"');
+  assert.deepEqual(Buffer.from(await response.arrayBuffer()), archive);
+
+  const head = await fetch(download, { method: "HEAD" });
+  assert.equal(head.status, 200);
+  assert.equal(head.headers.get("content-length"), String(archive.length));
+  assert.equal((await head.arrayBuffer()).byteLength, 0);
+  const post = await fetch(download, { method: "POST" });
+  assert.equal(post.status, 405);
+  assert.equal(post.headers.get("allow"), "GET, HEAD");
+
+  for (const path of ["/", "/dist/", "/dist/visualdice.zip", "/dice.html", "/visualdice.zip?path=dice.html"]) {
+    assert.equal((await fetch(new URL(path, mcp))).status, 404, path);
+  }
+  assert.equal((await fetch(mcp, { method: "POST" })).status, 401);
+  assert.equal((await fetch(mcp, { headers: { Origin: "https://example.invalid" } })).status, 403);
+});
 
 function assertHand(hand) {
   assert.equal(hand.length, 5);
