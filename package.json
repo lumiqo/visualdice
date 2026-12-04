@@ -1,0 +1,26 @@
+{
+  "name": "visualdice",
+  "version": "1.0.0",
+  "description": "VisualDice 2026 — Two tools. Ten dice. Unlimited lies.",
+  "scripts": {
+    "test": "npm run build && node --test test/*.test.mjs && python3 -m unittest discover -s test -p \"test_*.py\"",
+    "build": "tsc && tsc -p tsconfig.ui.json && node scripts/build-ui.mjs",
+    "start": "node dist/index.js",
+    "package:plugin": "python3 scripts/package-plugin.py"
+  },
+  "type": "module",
+  "dependencies": {
+    "@modelcontextprotocol/ext-apps": "^2.0.4",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  }
+}

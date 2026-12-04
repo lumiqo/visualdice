@@ -1,0 +1,16 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "visualdice",
+  "version": "1.0.0",
+  "description": "Play conversational Liar’s Dice with five dice per player and a private hand display.",
+  "repository": "https://github.com/lumiqo/visualdice",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "VisualDice 2026",
+        "shortDescription": "Play Liar’s Dice in chat",
+        "defaultPrompt": "Play a round of Liar’s Dice with me."
+      }
+    }
+  }
+}

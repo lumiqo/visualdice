@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VisualDice 2026</title>
+  <style>
+    :root { color-scheme: light dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: transparent;
+      color: light-dark(#23352d, #edf5ef);
+      font-family: system-ui, sans-serif;
+    }
+    main {
+      max-width: 34rem;
+      margin: 0 auto;
+      padding: clamp(.75rem, 4vw, 1.5rem);
+      border-radius: 1rem;
+      background: light-dark(#e7f1e8, #18352c);
+    }
+    h1 { margin: 0 0 1rem; font-size: 1.125rem; }
+    h2 { margin: 0 0 .4rem; font-size: .875rem; font-weight: 600; }
+    section + section { margin-top: 1rem; }
+    .hand {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 3.5rem));
+      gap: clamp(.25rem, 2vw, .625rem);
+    }
+    svg {
+      display: block;
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 19%;
+      background: #fffaf0;
+      color: #25372d;
+      box-shadow: 0 2px 0 #132c2450;
+    }
+    .ai svg { background: #f9dca0; }
+    p { margin: 0; font-size: .875rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>VisualDice 2026</h1>
+    <div id="result" aria-live="polite"><p>Waiting for dice…</p></div>
+  </main>
+  <!-- APP_SCRIPT -->
+</body>
+</html>
